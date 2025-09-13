@@ -2,9 +2,10 @@ package com.global.library.entity;
 
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
-
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -20,12 +21,17 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String password;
 
+    // New field to store the user's role
+    @Column(nullable = false)
+    private String role;
+
     public User() {
     }
 
-    public User(String username, String password) {
+    public User(String username, String password, String role) {
         this.username = username;
         this.password = password;
+        this.role = role;
     }
 
     public Long getId() {
@@ -54,9 +60,18 @@ public class User implements UserDetails {
         this.password = password;
     }
 
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return null;
+        // Return a collection of authorities based on the user's role
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
     @Override

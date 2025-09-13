@@ -40,6 +40,8 @@ public class AuthenticationController {
             return ResponseEntity.badRequest().body("Username is already taken!");
         }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+        // Set a default role for all new registered users
+        user.setRole("USER");
         userRepository.save(user);
         return ResponseEntity.ok("User registered successfully!");
     }
@@ -62,7 +64,7 @@ public class AuthenticationController {
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expiry))
                 .subject(userDetails.getUsername())
-                .claim("scope", scope)
+                .claim("scope", scope) // The JWT token will now include the user's role
                 .build();
 
         String token = this.jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
